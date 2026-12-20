@@ -6,7 +6,9 @@ This document explains how MechKeys works, for people and for AI coding assistan
 
 ## 1. What the app does
 
-MechKeys plays a mechanical-keyboard sound whenever a key is pressed (and, optionally, a mouse sound on clicks and wheel notches), anywhere on the system. Sounds come from **sound packs**: `.zip` files in the Mechvibes format (`config.json` plus audio files).
+MechKeys plays a mechanical-keyboard sound whenever a key is pressed (and, optionally, a mouse sound on clicks and wheel notches), anywhere on the system. Sounds come from **sound packs**: `.zip` files containing a `config.json` and audio files, in the common community format for keyboard-sound packs (versions 1 and 2, see section 6).
+
+**Press only.** A sound plays when a key or mouse button goes down. Releasing it is silent, even when a pack includes key-up recordings. `InputSink::release` only clears the held-key bit so the next press can play; it never queues a sound.
 
 It runs as a menu-bar app on macOS and a tray app on Windows, with one settings window:
 
@@ -120,7 +122,7 @@ These rules are why MechKeys can run for weeks without growing. **Do not break t
 
 1. **Fixed voice pool.** `MAX_VOICES = 24`. A new sound takes a free voice or steals the oldest one. Nothing is pushed to a growable list per key press.
 2. **Bounded queue, drop on overflow.** The input→audio ring buffer holds 128 triggers. When full, new events are dropped instead of queued. This means a burst can't build a backlog that plays late.
-3. **Auto-repeat is ignored.** Holding a key plays one sound. macOS uses the event's autorepeat field (`press_fresh`); Windows uses the held-key bitset (`press`).
+3. **Press only, auto-repeat ignored.** Key and button releases never produce a sound, so each keystroke queues at most one trigger. Holding a key plays one sound. macOS uses the event's autorepeat field (`press_fresh`); Windows uses the held-key bitset (`press`).
 4. **Wheel throttle.** At most one wheel click per 45 ms, and continuous (trackpad / Magic Mouse) scrolling is ignored on macOS.
 5. **No allocation on the audio thread.** The mixing scratch buffer (`CHUNK_FRAMES`) is allocated once. The callback processes any device buffer size in fixed chunks.
 6. **No frees on the audio thread.** Voices refer to packs by slot index, not by `Arc`. `Engine::set_pack` swaps the pack under the mutex, stops that slot's voices, and drops the old pack **on the calling (main) thread** after unlocking.
@@ -169,10 +171,12 @@ The loader finds the shallowest `config.json` in the zip (packs are often zipped
   "soundpack_type": "Keyboard",            // or "Mouse" (inferred if absent)
   "options": { "recommended_volume": 1 },
   "definitions": {
-    "KeyA": { "timing": [[0, 120], [120, 210]] }   // [startMs, endMs] down, optional up (parsed, but MechKeys plays press sounds only: InputSink::release never queues a sound)
+    "KeyA": { "timing": [[0, 120], [120, 210]] }   // [startMs, endMs] for key-down, then an optional key-up slice
   }
 }
 ```
+
+The optional key-up slice is parsed into `PackAudio::up` so packs load without errors, but it is never played (see "Press only" in section 1).
 
 **v1** (`defines`, keyed by legacy numeric code):
 ```json
@@ -240,7 +244,22 @@ Release builds are not notarized (macOS) or code-signed (Windows). macOS Gatekee
 
 ---
 
-## 9. Changing things safely (checklist for contributors and AI agents)
+## 9. Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| No sound at all on macOS; log ends with `input: waiting for Accessibility permission` | Permission is missing or belongs to an older build. Turn MechKeys on in System Settings → Privacy & Security → Accessibility (or run the `tccutil reset` command in section 7 and grant it again). Sounds start within about 2 s, without restarting. |
+| No sound; log shows `input: listening` but no `audio: opened …` line | No keyboard pack is set, or the app is muted. Open the window and choose a pack, or untick Mute. |
+| Sound stops after changing headphones/speakers | It should come back within 2 s (default-device check). If not, look for `audio: can't open output` in the log, then quit and reopen. |
+| Two sounds per keystroke | Fixed in 1.0.1: key-release sounds are no longer played. Update to the latest release. |
+| Launching the app seems to do nothing | A copy is already running (single-instance lock): the second launch exits. On Windows it opens the existing window; on macOS use the menu-bar icon. |
+| Windows: no sound in some apps | Low-level hooks don't see input to windows running as administrator unless MechKeys also runs elevated. |
+
+The log is at `mechkeys.log` in the data folder (section 1). It records startup, pack loads, permission state and audio device changes, never keystrokes.
+
+---
+
+## 10. Changing things safely (checklist for contributors and AI agents)
 
 - Adding a key: add one row to `KEYS` in `keys.rs` **before** the mouse rows. Keep raw codes unique (a test enforces it). `COUNT` must stay ≤ 128 (held-key bitset).
 - Anything in `Mixer::process` / `mix` runs on the audio thread: no `Vec::push`, `Box::new`, `format!`, `println!`, locks or I/O.

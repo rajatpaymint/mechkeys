@@ -4,8 +4,8 @@
 
 Mechanical keyboard sounds for **macOS** and **Windows**. Type anywhere and hear a real keyboard, from any sound pack you like.
 
-- Plays a sound on every key press (press only, no key-release sound), plus optional mouse click and scroll-wheel sounds
-- Works with Mechvibes-format sound packs (`.zip`, v1 and v2)
+- Plays a sound on every key press (press only, so no second sound when you let go), plus optional mouse click and scroll-wheel sounds
+- Works with community keyboard-sound packs: a `.zip` with a `config.json` and audio files (format v1 and v2)
 - Lives in the menu bar (macOS) or system tray (Windows), with one small settings window
 - Built for running all day: about 16 MB of memory, no CPU use when you're not typing, and memory that doesn't grow over long sessions
 - Private: keystrokes are never stored or sent anywhere. The only network request is an optional daily update check against this repo's GitHub releases.
@@ -26,7 +26,7 @@ Download the latest release from the [Releases page](https://github.com/rajatpay
 
 ## Sound packs
 
-MechKeys doesn't ship with sound packs. Choose any Mechvibes-compatible `.zip` with **Choose ZIP** (keyboard) or under **Mouse pack**, and don't unzip it first. Many free community packs are available online. Check each pack's license: many are for personal use only.
+MechKeys doesn't ship with sound packs. Choose any compatible pack `.zip` (it must contain a `config.json`) with **Choose ZIP** (keyboard) or under **Mouse pack**, and don't unzip it first. Many free community packs are available online. Check each pack's license: many are for personal use only.
 
 ## Using it
 
@@ -39,6 +39,12 @@ MechKeys doesn't ship with sound packs. Choose any Mechvibes-compatible `.zip` w
 | Check automatically | Checks GitHub once a day for a newer version. **Download** opens the release page; nothing installs by itself. |
 
 Settings are saved in `~/Library/Application Support/MechKeys/` (macOS) or `%APPDATA%\MechKeys\` (Windows).
+
+## Troubleshooting
+
+- **No sound on macOS:** open System Settings → Privacy & Security → Accessibility and make sure MechKeys is switched on. After updating or rebuilding the app, turn it off and on again (or remove it and add it back). Sounds start within a couple of seconds.
+- **Still no sound:** check that a keyboard pack is chosen and Mute is off.
+- **Logs:** `mechkeys.log` in the settings folder records what the app is doing (never your keystrokes).
 
 ## Build from source
 
