@@ -176,6 +176,7 @@ pub fn start_input(sink: InputSink) {
     let _ = std::thread::Builder::new().name("mechkeys-input".into()).spawn(move || {
         SINK.with(|s| *s.borrow_mut() = Some(sink));
         let mut asked = false;
+        let mut tap_failed_logged = false;
         loop {
             if permitted() {
                 let mask: u64 = [LEFT_DOWN, LEFT_UP, RIGHT_DOWN, RIGHT_UP, KEY_DOWN, KEY_UP, FLAGS_CHANGED, SCROLL, OTHER_DOWN, OTHER_UP]
@@ -196,7 +197,10 @@ pub fn start_input(sink: InputSink) {
                     LISTENING.store(false, Ordering::Relaxed);
                     return;
                 }
-                crate::log::write("input: event tap creation failed");
+                if !tap_failed_logged {
+                    tap_failed_logged = true;
+                    crate::log::write("input: event tap creation failed; retrying every 2 s");
+                }
             } else if !asked {
                 asked = true;
                 crate::log::write("input: waiting for Accessibility permission");
