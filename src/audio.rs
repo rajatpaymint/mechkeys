@@ -285,13 +285,10 @@ impl InputSink {
         self.send(Trigger { code, up: false });
     }
 
-    /// Key or button went up. Ignored if we never saw it go down.
+    /// Key or button went up. Only clears the held state so the next press plays;
+    /// MechKeys plays press sounds only, never a key-up sound.
     pub fn release(&mut self, code: Code) {
-        if !self.is_held(code) {
-            return;
-        }
         self.set_held(code, false);
-        self.send(Trigger { code, up: true });
     }
 
     /// Scroll wheel notch: throttled.
@@ -556,6 +553,8 @@ mod tests {
         sink.press(5);
         sink.release(5);
         sink.release(5);
+        assert_eq!(QUEUE_CAPACITY - sink.producer.slots(), 1);
+        sink.press(5);
         assert_eq!(QUEUE_CAPACITY - sink.producer.slots(), 2);
         sink.shared.muted.store(true, Relaxed);
         sink.press(6);

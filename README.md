@@ -4,7 +4,7 @@
 
 Mechanical keyboard sounds for **macOS** and **Windows**. Type anywhere and hear a real keyboard, from any sound pack you like.
 
-- Plays a sound on every key press (and key release, if the pack includes it), plus optional mouse click and scroll-wheel sounds
+- Plays a sound on every key press (press only, no key-release sound), plus optional mouse click and scroll-wheel sounds
 - Works with Mechvibes-format sound packs (`.zip`, v1 and v2)
 - Lives in the menu bar (macOS) or system tray (Windows), with one small settings window
 - Built for running all day: about 16 MB of memory, no CPU use when you're not typing, and memory that doesn't grow over long sessions

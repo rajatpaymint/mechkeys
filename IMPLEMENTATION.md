@@ -169,7 +169,7 @@ The loader finds the shallowest `config.json` in the zip (packs are often zipped
   "soundpack_type": "Keyboard",            // or "Mouse" (inferred if absent)
   "options": { "recommended_volume": 1 },
   "definitions": {
-    "KeyA": { "timing": [[0, 120], [120, 210]] }   // [startMs, endMs] down, optional up
+    "KeyA": { "timing": [[0, 120], [120, 210]] }   // [startMs, endMs] down, optional up (parsed, but MechKeys plays press sounds only: InputSink::release never queues a sound)
   }
 }
 ```
