@@ -12,8 +12,8 @@ It runs as a menu-bar app on macOS and a tray app on Windows, with one settings 
 
 | Setting | Stored as | Notes |
 |---|---|---|
-| Keyboard pack | path to a `.zip` | loaded at startup |
-| Mouse pack | path to a `.zip` | optional |
+| Keyboard pack | path to MechKeys' own copy of the `.zip` (in `packs/`) | loaded at startup |
+| Mouse pack | same | optional |
 | Volume | 0–100 (default 70) | multiplied by the pack's `recommended_volume` |
 | Mute | bool | input events are dropped before they reach audio |
 | Start at login | bool | LaunchAgent (macOS) / HKCU Run key (Windows) |
@@ -22,6 +22,8 @@ It runs as a menu-bar app on macOS and a tray app on Windows, with one settings 
 Settings live in `settings.json` in the data folder:
 - macOS: `~/Library/Application Support/MechKeys/`
 - Windows: `%APPDATA%\MechKeys\`
+
+When a pack is chosen it is copied into `packs/` inside this folder (`app.rs::import_pack`), and copies no slot uses are deleted (`prune_library`), so the folder never holds more than two packs. Startup therefore never reads from Documents/Downloads, which would trigger a macOS privacy prompt and block the main thread in `open()`, and deleting the original download doesn't break sounds.
 
 The same folder holds `mechkeys.log` (capped at 256 KB, replaced on each launch, **never contains keystrokes**) and `instance.lock` (single-instance lock).
 

@@ -100,13 +100,14 @@ impl App {
             Ok(p) => {
                 self.engine.set_pack(slot, Some(p));
                 self.slot_state(slot).error = None;
-                let path = Some(path.to_path_buf());
+                let path = Some(import_pack(path));
                 if slot == SLOT_MOUSE {
                     self.settings.mouse_pack = path;
                 } else {
                     self.settings.keyboard_pack = path;
                 }
                 self.settings.save();
+                prune_library(&[&self.settings.keyboard_pack, &self.settings.mouse_pack]);
                 crate::log::write(&format!("pack: loaded slot {slot}"));
                 Ok(())
             }
@@ -203,6 +204,54 @@ impl App {
             UpdateState::Available { .. } => "Download",
             UpdateState::Checking => "Checking…",
             _ => "Check again",
+        }
+    }
+}
+
+fn library_dir() -> PathBuf {
+    crate::settings::data_dir().join("packs")
+}
+
+/// Keep MechKeys' own copy of a chosen pack in its data folder, so startup never reads from
+/// Documents/Downloads (which triggers macOS privacy prompts) and deleting the original
+/// download doesn't break sounds. Falls back to the original path if copying fails.
+fn import_pack(path: &Path) -> PathBuf {
+    let dir = library_dir();
+    if path.parent() == Some(dir.as_path()) {
+        return path.to_path_buf();
+    }
+    let Some(name) = path.file_name() else { return path.to_path_buf() };
+    if std::fs::create_dir_all(&dir).is_err() {
+        return path.to_path_buf();
+    }
+    let src = std::fs::read(path).ok();
+    let stem = Path::new(name).file_stem().map_or_else(|| "pack".into(), |s| s.to_string_lossy().into_owned());
+    for n in 1..100 {
+        let dest = if n == 1 { dir.join(name) } else { dir.join(format!("{stem}-{n}.zip")) };
+        match std::fs::read(&dest) {
+            Ok(existing) if Some(&existing) == src.as_ref() => return dest,
+            Ok(_) => continue, // a different pack with the same name
+            Err(_) => {
+                return match std::fs::copy(path, &dest) {
+                    Ok(_) => dest,
+                    Err(e) => {
+                        crate::log::write(&format!("pack: couldn't copy into library: {e}"));
+                        path.to_path_buf()
+                    }
+                }
+            }
+        }
+    }
+    path.to_path_buf()
+}
+
+/// Delete library copies no slot uses any more, so the folder holds at most two packs.
+fn prune_library(in_use: &[&Option<PathBuf>]) {
+    let Ok(entries) = std::fs::read_dir(library_dir()) else { return };
+    for entry in entries.flatten() {
+        let p = entry.path();
+        if !in_use.iter().any(|u| u.as_deref() == Some(p.as_path())) {
+            let _ = std::fs::remove_file(&p);
         }
     }
 }
