@@ -26,7 +26,11 @@ Download the latest release from the [Releases page](https://github.com/rajatpay
 
 ## Sound packs
 
-MechKeys doesn't ship with sound packs. Choose any compatible pack `.zip` (it must contain a `config.json`) with **Choose ZIP** (keyboard) or under **Mouse pack**, and don't unzip it first. Many free community packs are available online. Check each pack's license: many are for personal use only.
+The [`packs/`](packs) folder has six ready-to-use packs: four keyboard packs (Apex Pro TKL Blue, Creamy Thock, HyperX Alloy Cherry MX Blue, Logitech G Pro TKL) and two mouse packs (G Pro Mouse, Soft Click). Download one, then choose it in MechKeys with **Choose ZIP** (keyboard) or under **Mouse pack**. Don't unzip it.
+
+**The included packs are for personal, non-commercial use only.** They belong to their original authors and are not covered by the MIT license. See [packs/README.md](packs/README.md).
+
+Any other compatible pack also works: a `.zip` containing a `config.json` and audio files. Check each pack's license, because many are for personal use only.
 
 ## Using it
 
@@ -64,4 +68,4 @@ See [IMPLEMENTATION.md](IMPLEMENTATION.md) for the architecture, the threading m
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Sound packs belong to their authors and come with their own licenses.
+MIT for the source code. See [LICENSE](LICENSE). The sound packs in `packs/` are excluded: they belong to their authors and are for personal, non-commercial use only.

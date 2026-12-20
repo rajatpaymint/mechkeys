@@ -13,5 +13,5 @@ and pick a file from this folder. Don't unzip it.
 | Creamy-Thock.zip | Keyboard |
 | HyperX-Alloy-CherryMXBlue.zip | Keyboard |
 | LogitechGPro-TKL.zip | Keyboard |
-| soft-click.zip | Keyboard |
 | G-PRO-Mouse.zip | Mouse |
+| soft-click.zip | Mouse |
