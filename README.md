@@ -1,0 +1,61 @@
+<p align="center"><img src="assets/icon.png" width="128" alt="MechKeys icon"></p>
+
+# MechKeys
+
+Mechanical keyboard sounds for **macOS** and **Windows**. Type anywhere and hear a real keyboard, from any sound pack you like.
+
+- Plays a sound on every key press (and key release, if the pack includes it), plus optional mouse click and scroll-wheel sounds
+- Works with Mechvibes-format sound packs (`.zip`, v1 and v2)
+- Lives in the menu bar (macOS) or system tray (Windows), with one small settings window
+- Built for running all day: about 16 MB of memory, no CPU use when you're not typing, and memory that doesn't grow over long sessions
+- Private: keystrokes are never stored or sent anywhere. The only network request is an optional daily update check against this repo's GitHub releases.
+
+## Install
+
+Download the latest release from the [Releases page](https://github.com/rajatpaymint/mechkeys/releases/latest).
+
+**macOS (11 or later, Apple Silicon and Intel)**
+1. Unzip `MechKeys-macos-universal.zip` and move `MechKeys.app` to **Applications**.
+2. The first time, right-click the app and choose **Open**. It isn't notarized by Apple, so a normal double-click is blocked once.
+3. Allow MechKeys in **System Settings → Privacy & Security → Accessibility**. Sounds start within a few seconds.
+
+**Windows (10 or later, 64-bit)**
+1. Unzip `MechKeys-windows-x64.zip` and put `MechKeys.exe` somewhere permanent, for example `C:\Program Files\MechKeys\` or your user folder.
+2. Run it. If SmartScreen warns you, click **More info → Run anyway** (the exe isn't code-signed).
+3. MechKeys appears in the system tray. Left-click the icon for settings, right-click for the menu.
+
+## Sound packs
+
+MechKeys doesn't ship with sound packs. Choose any Mechvibes-compatible `.zip` with **Choose ZIP** (keyboard) or under **Mouse pack**, and don't unzip it first. Many free community packs are available online. Check each pack's license: many are for personal use only.
+
+## Using it
+
+| Setting | What it does |
+|---|---|
+| Keyboard pack / Mouse pack | The `.zip` used for key and mouse sounds |
+| Volume | How loud sounds play (0–100) |
+| Mute | Silences sounds without unloading the pack |
+| Start at login / Start with Windows | Launches MechKeys when you sign in |
+| Check automatically | Checks GitHub once a day for a newer version. **Download** opens the release page; nothing installs by itself. |
+
+Settings are saved in `~/Library/Application Support/MechKeys/` (macOS) or `%APPDATA%\MechKeys\` (Windows).
+
+## Build from source
+
+You need [Rust](https://rustup.rs) 1.89 or newer. On Windows you also need the MSVC build tools.
+
+```sh
+git clone https://github.com/rajatpaymint/mechkeys
+cd mechkeys
+cargo test
+cargo build --release                 # Windows: target/release/mechkeys.exe
+scripts/bundle-macos.sh               # macOS:   target/MechKeys.app
+```
+
+Check that a pack loads: `cargo run --release -- --check my-pack.zip`
+
+See [IMPLEMENTATION.md](IMPLEMENTATION.md) for the architecture, the threading model, the memory guarantees and the release process.
+
+## License
+
+MIT. See [LICENSE](LICENSE). Sound packs belong to their authors and come with their own licenses.
